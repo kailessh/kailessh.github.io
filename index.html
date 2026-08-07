@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TV Kailessh — Data Science &amp; Security</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0f1e;
+    --bg-alt:#0f1729;
+    --panel:#111b32;
+    --line:#1e2740;
+    --text:#e8ecf4;
+    --muted:#8b93a7;
+    --amber:#f2a65a;
+    --teal:#4ecdc4;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--amber);color:#0a0f1e;}
+
+  a{color:inherit;text-decoration:none;}
+
+  .mono{font-family:'IBM Plex Mono',monospace;}
+
+  /* subtle grid texture across whole page */
+  body::before{
+    content:"";
+    position:fixed;inset:0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:64px 64px;
+    opacity:0.15;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:fixed;top:0;left:0;right:0;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:22px 6vw;
+    z-index:100;
+    backdrop-filter:blur(10px);
+    background:rgba(10,15,30,0.55);
+    border-bottom:1px solid var(--line);
+  }
+  .logo{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:1.1rem;
+    letter-spacing:0.02em;
+  }
+  .logo span{color:var(--amber);}
+  .nav-links{display:flex;gap:34px;}
+  .nav-links a{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.78rem;
+    color:var(--muted);
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    transition:color 0.25s;
+    position:relative;
+  }
+  .nav-links a:hover{color:var(--teal);}
+  .nav-toggle{display:none;flex-direction:column;gap:5px;cursor:pointer;z-index:110;}
+  .nav-toggle span{width:24px;height:2px;background:var(--text);display:block;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    height:100vh;
+    display:flex;
+    align-items:center;
+    padding:0 6vw;
+    overflow:hidden;
+  }
+  #hero-canvas{
+    position:absolute;
+    inset:0;
+    z-index:0;
+  }
+  .hero-inner{
+    position:relative;
+    z-index:2;
+    width:100%;
+    display:grid;
+    grid-template-columns:1.25fr 0.75fr;
+    align-items:center;
+    gap:40px;
+  }
+  .hero-content{
+    max-width:760px;
+  }
+  .hero-photo-wrap{
+    position:relative;
+    justify-self:center;
+    perspective:1000px;
+  }
+  .hero-photo-frame{
+    position:relative;
+    width:min(320px, 80vw);
+    aspect-ratio:1/1.08;
+    border-radius:6px;
+    padding:6px;
+    background:linear-gradient(160deg, var(--amber), var(--teal));
+    transform-style:preserve-3d;
+    transition:transform 0.15s ease;
+    will-change:transform;
+    box-shadow:0 30px 60px rgba(0,0,0,0.5);
+  }
+  .hero-photo-frame img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    border-radius:3px;
+    display:block;
+    filter:saturate(1.05) contrast(1.03);
+  }
+  .hero-photo-tag{
+    position:absolute;
+    bottom:-16px;
+    left:-16px;
+    background:var(--bg-alt);
+    border:1px solid var(--line);
+    padding:8px 14px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.7rem;
+    color:var(--teal);
+    letter-spacing:0.06em;
+    border-radius:3px;
+    z-index:3;
+  }
+  .hero-photo-corner{
+    position:absolute;
+    top:-14px;
+    right:-14px;
+    width:56px;height:56px;
+    border-top:2px solid var(--amber);
+    border-right:2px solid var(--amber);
+    z-index:3;
+  }
+  @media (max-width:860px){
+    .hero-inner{
+      grid-template-columns:1fr;
+      text-align:left;
+    }
+    .hero-photo-wrap{order:-1;justify-self:start;}
+    .hero-photo-frame{width:min(220px,60vw);}
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--teal);
+    font-size:0.82rem;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    margin-bottom:22px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:26px;height:1px;
+    background:var(--teal);
+    display:inline-block;
+  }
+  .hero h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:clamp(2.6rem, 7vw, 5.4rem);
+    line-height:1.02;
+    letter-spacing:-0.02em;
+  }
+  .hero h1 .accent{color:var(--amber);}
+  .hero p.role{
+    margin-top:20px;
+    font-size:clamp(1rem,2vw,1.25rem);
+    color:var(--muted);
+    max-width:520px;
+    line-height:1.6;
+  }
+  .hero-cta{
+    margin-top:40px;
+    display:flex;
+    gap:18px;
+    flex-wrap:wrap;
+  }
+  .btn{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.82rem;
+    letter-spacing:0.04em;
+    padding:14px 26px;
+    border-radius:2px;
+    border:1px solid var(--line);
+    transition:all 0.25s;
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .btn-primary{
+    background:var(--amber);
+    color:#0a0f1e;
+    border-color:var(--amber);
+    font-weight:500;
+  }
+  .btn-primary:hover{background:#ffb86b;transform:translateY(-2px);}
+  .btn-ghost{color:var(--text);}
+  .btn-ghost:hover{border-color:var(--teal);color:var(--teal);transform:translateY(-2px);}
+
+  .scroll-cue{
+    position:absolute;bottom:36px;left:6vw;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.7rem;color:var(--muted);
+    letter-spacing:0.1em;
+    z-index:2;
+    display:flex;align-items:center;gap:10px;
+  }
+  .scroll-cue::after{
+    content:"";width:1px;height:34px;
+    background:linear-gradient(var(--teal),transparent);
+    animation:scrollPulse 1.8s infinite;
+  }
+  @keyframes scrollPulse{0%{opacity:0.2;}50%{opacity:1;}100%{opacity:0.2;}}
+
+  /* ---------- SECTION SHELL ---------- */
+  section{
+    position:relative;
+    z-index:1;
+    padding:120px 6vw;
+    max-width:1280px;
+    margin:0 auto;
+  }
+  .section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    margin-bottom:60px;
+    border-bottom:1px solid var(--line);
+    padding-bottom:24px;
+    flex-wrap:wrap;
+    gap:16px;
+  }
+  .section-tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.78rem;
+    color:var(--teal);
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+  }
+  .section-head h2{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:clamp(1.8rem,3.4vw,2.6rem);
+    font-weight:600;
+    margin-top:8px;
+  }
+  .section-note{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.78rem;
+    color:var(--muted);
+    max-width:280px;
+    text-align:right;
+  }
+
+  /* ---------- ABOUT ---------- */
+  .about-grid{
+    display:grid;
+    grid-template-columns:1.3fr 1fr;
+    gap:60px;
+    align-items:start;
+  }
+  .about-text p{
+    font-size:1.05rem;
+    line-height:1.85;
+    color:#c7cde0;
+    margin-bottom:20px;
+  }
+  .contact-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    padding:28px;
+    border-radius:4px;
+  }
+  .contact-card .mono{color:var(--muted);font-size:0.75rem;letter-spacing:0.08em;text-transform:uppercase;}
+  .contact-row{
+    display:flex;justify-content:space-between;
+    padding:14px 0;
+    border-bottom:1px solid var(--line);
+    font-size:0.92rem;
+  }
+  .contact-row:last-child{border-bottom:none;}
+  .contact-row a:hover{color:var(--amber);}
+
+  /* ---------- SKILLS (3D tilt cards) ---------- */
+  .skills-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(230px,1fr));
+    gap:20px;
+    perspective:1000px;
+  }
+  .skill-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    padding:26px;
+    border-radius:4px;
+    transform-style:preserve-3d;
+    transition:transform 0.15s ease, border-color 0.25s;
+    will-change:transform;
+  }
+  .skill-card:hover{border-color:var(--teal);}
+  .skill-card h3{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:1.05rem;
+    margin-bottom:12px;
+    color:var(--amber);
+  }
+  .skill-card p{
+    font-size:0.86rem;
+    color:var(--muted);
+    line-height:1.6;
+  }
+
+  /* ---------- EXPERIENCE TIMELINE ---------- */
+  .timeline{
+    position:relative;
+    padding-left:32px;
+    border-left:1px solid var(--line);
+  }
+  .tl-item{
+    position:relative;
+    padding-bottom:56px;
+  }
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-item::before{
+    content:"";
+    position:absolute;
+    left:-37.5px;top:4px;
+    width:11px;height:11px;
+    border-radius:50%;
+    background:var(--bg);
+    border:2px solid var(--teal);
+  }
+  .tl-date{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.76rem;
+    color:var(--teal);
+    letter-spacing:0.06em;
+    margin-bottom:6px;
+  }
+  .tl-item h3{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:1.2rem;
+    font-weight:600;
+  }
+  .tl-item h3 span{color:var(--muted);font-weight:400;font-size:1rem;}
+  .tl-item ul{
+    margin-top:14px;
+    padding-left:18px;
+    color:#c7cde0;
+  }
+  .tl-item ul li{
+    font-size:0.92rem;
+    line-height:1.7;
+    margin-bottom:6px;
+  }
+
+  /* ---------- PROJECTS (3D tilt) ---------- */
+  .projects-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+    gap:28px;
+    perspective:1200px;
+  }
+  .project-card{
+    background:linear-gradient(160deg, var(--panel), var(--bg-alt));
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:32px;
+    transform-style:preserve-3d;
+    transition:transform 0.15s ease, box-shadow 0.25s;
+    will-change:transform;
+    position:relative;
+    overflow:hidden;
+  }
+  .project-card::after{
+    content:"";
+    position:absolute;top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,var(--amber),var(--teal));
+    transform:scaleX(0);
+    transform-origin:left;
+    transition:transform 0.3s;
+  }
+  .project-card:hover::after{transform:scaleX(1);}
+  .project-card:hover{box-shadow:0 20px 50px rgba(0,0,0,0.45);}
+  .project-num{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.75rem;
+    color:var(--muted);
+  }
+  .project-card h3{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:1.35rem;
+    margin:14px 0 12px;
+  }
+  .project-card p{
+    color:#c7cde0;
+    font-size:0.92rem;
+    line-height:1.7;
+    margin-bottom:18px;
+  }
+  .tool-tags{
+    display:flex;flex-wrap:wrap;gap:8px;
+    margin-bottom:18px;
+  }
+  .tool-tags span{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.7rem;
+    color:var(--teal);
+    border:1px solid var(--line);
+    padding:4px 10px;
+    border-radius:20px;
+  }
+  .project-link{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.78rem;
+    color:var(--amber);
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .project-link:hover{color:#ffcf94;}
+
+  /* ---------- EDUCATION / CERT ---------- */
+  .edu-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:28px;
+  }
+  .edu-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    padding:28px;
+    border-radius:4px;
+  }
+  .edu-card .mono{color:var(--teal);font-size:0.75rem;letter-spacing:0.06em;text-transform:uppercase;}
+  .edu-card h3{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:1.1rem;
+    margin:10px 0 6px;
+  }
+  .edu-card p{color:var(--muted);font-size:0.88rem;}
+  .cgpa{
+    margin-top:14px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.85rem;
+    color:var(--amber);
+  }
+
+  /* ---------- FOOTER / CONTACT ---------- */
+  footer{
+    padding:100px 6vw 50px;
+    text-align:center;
+    border-top:1px solid var(--line);
+    position:relative;z-index:1;
+  }
+  footer h2{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:clamp(2rem,5vw,3.4rem);
+    margin-bottom:24px;
+  }
+  footer h2 span{color:var(--amber);}
+  .footer-links{
+    display:flex;justify-content:center;gap:26px;
+    margin:30px 0 50px;
+    flex-wrap:wrap;
+  }
+  .footer-links a{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.85rem;
+    color:var(--muted);
+    border:1px solid var(--line);
+    padding:12px 22px;
+    border-radius:2px;
+    transition:all 0.25s;
+  }
+  .footer-links a:hover{color:var(--teal);border-color:var(--teal);transform:translateY(-2px);}
+  .footer-bottom{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.72rem;
+    color:var(--muted);
+    opacity:0.6;
+  }
+
+  /* reveal-on-scroll */
+  .reveal{
+    opacity:0;
+    transform:translateY(24px);
+    transition:opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.in{opacity:1;transform:translateY(0);}
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    .reveal{opacity:1;transform:none;transition:none;}
+    .scroll-cue::after{animation:none;}
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:860px){
+    .about-grid, .edu-grid{grid-template-columns:1fr;}
+    .nav-links{
+      position:fixed;top:0;right:0;height:100vh;width:70vw;max-width:320px;
+      background:var(--bg-alt);border-left:1px solid var(--line);
+      flex-direction:column;justify-content:center;align-items:flex-start;
+      gap:28px;padding:0 40px;
+      transform:translateX(100%);
+      transition:transform 0.35s ease;
+    }
+    .nav-links.open{transform:translateX(0);}
+    .nav-toggle{display:flex;}
+    section{padding:90px 6vw;}
+    .section-note{display:none;}
+  }
+  @media (max-width:480px){
+    .hero-cta{flex-direction:column;align-items:flex-start;}
+    .skill-card, .project-card{transform:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">TV<span>.</span>KAILESSH</div>
+  <div class="nav-links" id="navLinks">
+    <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#experience">Experience</a>
+    <a href="#projects">Projects</a>
+    <a href="#education">Education</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <div class="nav-toggle" id="navToggle"><span></span><span></span><span></span></div>
+</nav>
+
+<section class="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="eyebrow">Chennai, India · Available for opportunities</div>
+      <h1>TV Kailessh<br><span class="accent">Data + Security,</span> mapped.</h1>
+      <p class="role">Data Science &amp; Generative AI professional who reads systems end to end — from SQL joins and Power BI dashboards to firewalls, packet flow, and vulnerability scans. I turn scattered data and infrastructure noise into something you can act on.</p>
+      <div class="hero-cta">
+        <a href="#projects" class="btn btn-primary">View Projects →</a>
+        <a href="mailto:kailesshtv@gmail.com" class="btn btn-ghost">Get in touch</a>
+      </div>
+    </div>
+    <div class="hero-photo-wrap">
+      <div class="hero-photo-frame tilt">
+        <img src="profile.png" alt="TV Kailessh">
+      </div>
+      <div class="hero-photo-corner"></div>
+      <div class="hero-photo-tag">// KAILESSH.jpg</div>
+    </div>
+  </div>
+  <div class="scroll-cue mono">SCROLL</div>
+</section>
+
+<section id="about">
+  <div class="section-head reveal">
+    <div>
+      <div class="section-tag">01 · Profile</div>
+      <h2>About</h2>
+    </div>
+    <div class="section-note">A blend of analytical rigor and hands-on IT/security fieldwork.</div>
+  </div>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p>I'm an enthusiastic, detail-oriented IT professional working across Python, SQL, Excel, and Power BI, with a growing focus on Data Science and Generative AI. I build dashboards that people actually use, write queries that don't fall over at scale, and enjoy the troubleshooting grind as much as the modeling.</p>
+      <p>My path has run through system administration, L1 technical support, and a cybersecurity internship — so I bring a practitioner's sense of how data, infrastructure, and risk connect, not just a textbook one. I'm currently deepening my Data Science practice at Besant Technologies while applying it to real projects.</p>
+    </div>
+    <div class="contact-card reveal">
+      <div class="mono">Contact Sheet</div>
+      <div class="contact-row"><span>Email</span><a href="mailto:kailesshtv@gmail.com">kailesshtv@gmail.com</a></div>
+      <div class="contact-row"><span>Phone</span><a href="tel:+916383436556">+91 63834 36556</a></div>
+      <div class="contact-row"><span>LinkedIn</span><a href="https://www.linkedin.com/in/kailesshtv/" target="_blank" rel="noopener">/in/kailesshtv</a></div>
+      <div class="contact-row"><span>GitHub</span><a href="https://github.com/kailessh" target="_blank" rel="noopener">/kailessh</a></div>
+      <div class="contact-row"><span>Location</span><span>Chennai, IN</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="section-head reveal">
+    <div>
+      <div class="section-tag">02 · Toolkit</div>
+      <h2>Technical Skills</h2>
+    </div>
+    <div class="section-note">Hover a card — it tilts toward your cursor.</div>
+  </div>
+  <div class="skills-grid">
+    <div class="skill-card tilt reveal">
+      <h3>Excel</h3>
+      <p>Pivot Tables, VLOOKUP/XLOOKUP, Conditional Formatting, Macros, Dashboard Reporting.</p>
+    </div>
+    <div class="skill-card tilt reveal">
+      <h3>SQL</h3>
+      <p>Joins, Constraints, Stored Procedures, Subqueries, Triggers, Aggregations, Query Optimization.</p>
+    </div>
+    <div class="skill-card tilt reveal">
+      <h3>Python</h3>
+      <p>OOP, Pandas, NumPy, File Handling, Data Analysis, Basic Automation.</p>
+    </div>
+    <div class="skill-card tilt reveal">
+      <h3>Power BI</h3>
+      <p>Power Query, DAX, Data Modeling, M Language, Dashboard Creation.</p>
+    </div>
+    <div class="skill-card tilt reveal">
+      <h3>Data Science</h3>
+      <p>Data Analysis, Data Visualization, Machine Learning, Statistical Analysis, Predictive Modeling.</p>
+    </div>
+    <div class="skill-card tilt reveal">
+      <h3>Security &amp; Systems</h3>
+      <p>Network fundamentals (TCP/IP, DNS, HTTP), vulnerability scanning, malware analysis basics, VMware/VirtualBox labs.</p>
+    </div>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="section-head reveal">
+    <div>
+      <div class="section-tag">03 · Track Record</div>
+      <h2>Experience</h2>
+    </div>
+    <div class="section-note">Three roles, one thread: keep systems and data reliable.</div>
+  </div>
+  <div class="timeline">
+    <div class="tl-item reveal">
+      <div class="tl-date">SEP 2025</div>
+      <h3>Cyber Security Intern <span>— IARM Information Security</span></h3>
+      <ul>
+        <li>Gained knowledge in networking, cybersecurity concepts, malware analysis, vulnerability scanning, VPNs, firewalls, phishing, and DDoS attacks.</li>
+        <li>Worked hands-on with network security fundamentals including TCP/IP, DNS, HTTP, and firewalls.</li>
+        <li>Performed basic vulnerability scanning and documented security findings.</li>
+        <li>Learned static and dynamic malware analysis techniques.</li>
+        <li>Configured and tested virtual environments using VMware and VirtualBox for security labs.</li>
+      </ul>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-date">FEB 2025 – SEP 2025</div>
+      <h3>System Administrator Trainee <span>— Oriens Global Marketing Pvt. Ltd., Chennai</span></h3>
+      <ul>
+        <li>Maintained enterprise IT infrastructure and monitored system performance across multiple environments.</li>
+        <li>Managed user access, server administration, and troubleshooting of network and system issues.</li>
+        <li>Provided technical support and assisted with backup management, security implementation, and documentation.</li>
+      </ul>
+    </div>
+    <div class="tl-item reveal">
+      <div class="tl-date">JAN 2024 – AUG 2024</div>
+      <h3>System Trainee Analyst <span>— Vibhathi Labs India Pvt. Ltd., Chennai</span></h3>
+      <ul>
+        <li>Delivered L1 support for international clients, resolving technical issues in fast-paced environments.</li>
+        <li>Worked on SQL data extraction, AMS operations, and blocked process monitoring.</li>
+        <li>Supported system operations, incident tracking, and troubleshooting to ensure service reliability.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="section-head reveal">
+    <div>
+      <div class="section-tag">04 · Selected Work</div>
+      <h2>Projects</h2>
+    </div>
+    <div class="section-note">Two builds where data structure meets business use.</div>
+  </div>
+  <div class="projects-grid">
+    <div class="project-card tilt reveal">
+      <div class="project-num">PRJ.01</div>
+      <h3>Travel Insurance Management System</h3>
+      <p>A relational database system managing customer policies, claims, payments, and travel records — built on MySQL with joins, stored procedures, triggers, and query optimization for efficient data handling.</p>
+      <div class="tool-tags"><span>MySQL</span><span>SQL</span><span>Stored Procedures</span></div>
+      <a class="project-link" href="https://github.com/kailessh/data-science-project/blob/main/Travel%20Insurance%20Management%20System-Kailessh.pdf" target="_blank" rel="noopener">View on GitHub →</a>
+    </div>
+    <div class="project-card tilt reveal">
+      <div class="project-num">PRJ.02</div>
+      <h3>Yamaha Sales Performance Dashboard</h3>
+      <p>An interactive sales dashboard analyzing regional sales performance, dealer insights, and product trends — using Pivot Tables, VLOOKUP/XLOOKUP, KPI reporting, and visualization for business analysis.</p>
+      <div class="tool-tags"><span>Excel</span><span>Pivot Tables</span><span>Charts</span></div>
+      <a class="project-link" href="https://github.com/kailessh/data-science-project/blob/main/Kailessh_Yamaha_Sales_Performance_Dashboard.xlsx" target="_blank" rel="noopener">View on GitHub →</a>
+    </div>
+  </div>
+</section>
+
+<section id="education">
+  <div class="section-head reveal">
+    <div>
+      <div class="section-tag">05 · Foundation</div>
+      <h2>Education &amp; Certification</h2>
+    </div>
+  </div>
+  <div class="edu-grid">
+    <div class="edu-card reveal">
+      <div class="mono">2022</div>
+      <h3>B.E. Computer Science</h3>
+      <p>SA Engineering College — Thiruverkadu, Chennai</p>
+      <div class="cgpa">CGPA · 8.37</div>
+    </div>
+    <div class="edu-card reveal">
+      <div class="mono">2026 — Present</div>
+      <h3>Data Science Course</h3>
+      <p>Besant Technologies — Velachery, Chennai</p>
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="reveal">
+    <div class="section-tag">Let's talk</div>
+    <h2>Got data to make sense of, <span>or a system to secure?</span></h2>
+    <div class="footer-links">
+      <a href="mailto:kailesshtv@gmail.com">kailesshtv@gmail.com</a>
+      <a href="tel:+916383436556">+91 63834 36556</a>
+      <a href="https://www.linkedin.com/in/kailesshtv/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://github.com/kailessh" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <div class="footer-bottom">© 2026 TV Kailessh · Chennai, India</div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ---------------- 3D particle network hero ---------------- */
+(function(){
+  const canvas = document.getElementById('hero-canvas');
+  const heroEl = document.querySelector('.hero');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, heroEl.clientWidth/heroEl.clientHeight, 0.1, 100);
+  camera.position.z = 22;
+
+  function resize(){
+    const w = heroEl.clientWidth, h = heroEl.clientHeight;
+    renderer.setSize(w,h);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+    camera.aspect = w/h;
+    camera.updateProjectionMatrix();
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // Points on a sphere
+  const COUNT = 220;
+  const RADIUS = 9;
+  const positions = [];
+  const pts = [];
+  for(let i=0;i<COUNT;i++){
+    const phi = Math.acos(-1 + (2*i)/COUNT);
+    const theta = Math.sqrt(COUNT*Math.PI) * phi;
+    const x = RADIUS*Math.cos(theta)*Math.sin(phi);
+    const y = RADIUS*Math.sin(theta)*Math.sin(phi);
+    const z = RADIUS*Math.cos(phi);
+    positions.push(x,y,z);
+    pts.push(new THREE.Vector3(x,y,z));
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions,3));
+  const mat = new THREE.PointsMaterial({color:0x4ecdc4, size:0.12, transparent:true, opacity:0.9});
+  const cloud = new THREE.Points(geo, mat);
+  scene.add(cloud);
+
+  // Connect nearby points with thin lines (network look)
+  const lineGeo = new THREE.BufferGeometry();
+  const linePositions = [];
+  const maxDist = 3.4;
+  for(let i=0;i<pts.length;i++){
+    for(let j=i+1;j<pts.length;j++){
+      if(pts[i].distanceTo(pts[j]) < maxDist){
+        linePositions.push(pts[i].x,pts[i].y,pts[i].z, pts[j].x,pts[j].y,pts[j].z);
+      }
+    }
+  }
+  lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePositions,3));
+  const lineMat = new THREE.LineBasicMaterial({color:0xf2a65a, transparent:true, opacity:0.12});
+  const lines = new THREE.LineSegments(lineGeo, lineMat);
+  scene.add(lines);
+
+  const group = new THREE.Group();
+  group.add(cloud);
+  group.add(lines);
+  scene.add(group);
+
+  let mouseX = 0, mouseY = 0;
+  window.addEventListener('mousemove', (e)=>{
+    mouseX = (e.clientX/window.innerWidth - 0.5);
+    mouseY = (e.clientY/window.innerHeight - 0.5);
+  });
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function animate(){
+    requestAnimationFrame(animate);
+    if(!reduceMotion){
+      group.rotation.y += 0.0016;
+      group.rotation.x += (mouseY*0.4 - group.rotation.x)*0.02;
+      group.rotation.y += (mouseX*0.001);
+    }
+    renderer.render(scene,camera);
+  }
+  animate();
+})();
+
+/* ---------------- Mobile nav toggle ---------------- */
+const navToggle = document.getElementById('navToggle');
+const navLinks = document.getElementById('navLinks');
+navToggle.addEventListener('click', ()=>{
+  navLinks.classList.toggle('open');
+});
+navLinks.querySelectorAll('a').forEach(a=>{
+  a.addEventListener('click', ()=> navLinks.classList.remove('open'));
+});
+
+/* ---------------- 3D tilt on cards ---------------- */
+document.querySelectorAll('.tilt').forEach(card=>{
+  card.addEventListener('mousemove', (e)=>{
+    const r = card.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    const rx = ((y / r.height) - 0.5) * -10;
+    const ry = ((x / r.width) - 0.5) * 10;
+    card.style.transform = `perspective(800px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(6px)`;
+  });
+  card.addEventListener('mouseleave', ()=>{
+    card.style.transform = 'perspective(800px) rotateX(0) rotateY(0) translateZ(0)';
+  });
+});
+
+/* ---------------- reveal on scroll ---------------- */
+const revealEls = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add('in');
+      io.unobserve(entry.target);
+    }
+  });
+}, {threshold:0.15});
+revealEls.forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
